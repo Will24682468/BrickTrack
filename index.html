@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a18">
+<title>BrickTrack</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0d1514;--panel:#15211f;--panel2:#1b2926;--line:#2a3a35;--text:#f3f6f2;--muted:#9aa9a1;--green:#a9e5b2;--green2:#6fc786;--red:#ff9b91;--amber:#f2c879}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:86px}
+header{padding:22px 18px 14px;background:linear-gradient(145deg,#172622,#101a18);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+.brand{font-size:12px;letter-spacing:.16em;color:var(--green);font-weight:800}.headrow{display:flex;justify-content:space-between;align-items:center;margin-top:7px}.headrow h1{font-size:25px;margin:0}.pill{font-size:11px;color:var(--green);border:1px solid #41614c;border-radius:99px;padding:5px 9px}
+main{padding:17px;max-width:760px;margin:auto}.page{display:none}.page.active{display:block}.eyebrow{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.hero{background:linear-gradient(135deg,#20352d,#172521);border:1px solid #365342;border-radius:18px;padding:18px;margin:12px 0 14px}.hero .big{font-size:32px;font-weight:800;margin:5px 0}.green{color:var(--green)}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.stat b{display:block;font-size:20px;margin-top:5px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:23px 0 10px}.sectionhead h2{font-size:17px;margin:0}.smallbtn,button{border:0;border-radius:10px;background:var(--green);color:#102017;font-weight:750;padding:10px 13px;cursor:pointer}.smallbtn{font-size:12px;padding:8px 10px}.list{display:grid;gap:9px}.setrow{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.brick{width:43px;height:43px;border-radius:11px;background:#263c34;display:grid;place-items:center;font-size:21px;flex:none}.setinfo{min-width:0;flex:1}.setinfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.setinfo small{color:var(--muted)}.right{text-align:right}.right b{display:block}.tag{font-size:10px;padding:4px 7px;border-radius:99px;background:#263b30;color:var(--green);display:inline-block;margin-top:5px}.tag.warn{background:#403622;color:var(--amber)}.tag.red{background:#402a28;color:var(--red)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111d1a;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px max(8px,env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:var(--muted);padding:7px 2px;font-size:10px;font-weight:600}nav button.active{color:var(--green)}nav span{display:block;font-size:19px;margin-bottom:3px}
+input,select{width:100%;background:#0f1916;border:1px solid #35463f;border-radius:10px;padding:12px;color:var(--text);font:inherit;margin:5px 0 12px}label{display:block;color:var(--muted);font-size:12px;font-weight:650}form{background:var(--panel);border:1px solid var(--line);padding:15px;border-radius:15px;margin:12px 0}form button{width:100%}.empty{padding:25px;text-align:center;color:var(--muted);background:var(--panel);border-radius:14px}.note{font-size:12px;color:var(--muted);line-height:1.5}.rowactions{display:flex;gap:7px;margin-top:9px}.ghost{background:#26352f;color:var(--text)}.danger{background:#422b28;color:#ffb0a6}
+@media(min-width:650px){main{padding:24px}.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">BRICKTRACK</div><div class="headrow"><h1 id="pageTitle">Your portfolio</h1><span class="pill">PERSONAL EDITION</span></div></header>
+<main>
+<section class="page active" id="dashboard">
+ <div class="hero"><div class="eyebrow">Total invested</div><div class="big" id="totalInvested">£400.00</div><div class="muted" id="portfolioSub">1 set tracked · Add valuations to calculate performance</div></div>
+ <div class="stats">
+  <div class="stat"><span class="muted">Estimated value</span><b id="totalValue">—</b></div>
+  <div class="stat"><span class="muted">Unrealised profit</span><b id="totalProfit">—</b></div>
+  <div class="stat"><span class="muted">Sets owned</span><b id="ownedCount">1</b></div>
+  <div class="stat"><span class="muted">Tracked sets</span><b id="trackedCount">1</b></div>
+ </div>
+ <div class="sectionhead"><h2>Your collection</h2><button class="smallbtn" onclick="showPage('inventory')">View all</button></div>
+ <div id="dashboardList" class="list"></div>
+ <div class="sectionhead"><h2>Retiring soon</h2><span class="muted" style="font-size:11px">Based on dates you enter</span></div>
+ <div id="retiringList" class="list"></div>
+ <p class="note">BrickTrack is a personal tracker. Retirement dates and market values are estimates until you verify and update them. No live retailer or marketplace feeds are connected in this first version.</p>
+</section>
+<section class="page" id="inventory">
+ <div class="sectionhead"><h2>Set inventory</h2><button class="smallbtn" onclick="document.getElementById('setForm').scrollIntoView({behavior:'smooth'})">+ Add set</button></div>
+ <div id="inventoryList" class="list"></div>
+ <form id="setForm">
+  <h3 style="margin:0 0 13px">Add a LEGO set</h3>
+  <label>Set number</label><input id="setNo" placeholder="e.g. 75367" required>
+  <label>Set name</label><input id="setName" placeholder="e.g. Venator-Class Republic Attack Cruiser" required>
+  <label>Theme</label><input id="theme" placeholder="e.g. Star Wars">
+  <label>Retail price (£)</label><input id="rrp" type="number" min="0" step=".01" placeholder="559.99">
+  <label>Purchase price (£) – leave blank if not owned</label><input id="paid" type="number" min="0" step=".01" placeholder="400">
+  <label>Current estimated resale value (£)</label><input id="market" type="number" min="0" step=".01" placeholder="Optional">
+  <label>Expected retirement date</label><input id="retire" type="date">
+  <label>Retirement status</label><select id="status"><option>Unconfirmed</option><option>Expected</option><option>Confirmed</option><option>Retired</option></select>
+  <button type="submit">Save set</button>
+ </form>
+</section>
+<section class="page" id="retirements">
+ <div class="sectionhead"><h2>Retirement watchlist</h2></div>
+ <div id="retirementList" class="list"></div>
+ <p class="note">Use an official LEGO announcement or a named retirement tracker to verify dates. A tracker prediction is not an official confirmation.</p>
+</section>
+<section class="page" id="prices">
+ <div class="sectionhead"><h2>Price tracking</h2></div>
+ <div id="priceList" class="list"></div>
+ <form id="priceForm">
+  <h3 style="margin:0 0 13px">Record a price check</h3>
+  <label>Set</label><select id="priceSet"></select>
+  <label>Observed price (£)</label><input id="priceValue" type="number" min="0" step=".01" required>
+  <label>Source / marketplace</label><input id="priceSource" placeholder="e.g. eBay sold listings, BrickLink">
+  <label>Date checked</label><input id="priceDate" type="date" required>
+  <button type="submit">Save price observation</button>
+ </form>
+</section>
+<section class="page" id="calculator">
+ <div class="sectionhead"><h2>Resale calculator</h2></div>
+ <form id="calcForm">
+  <label>Purchase cost (£)</label><input id="calcCost" type="number" value="100" min="0" step=".01">
+  <label>Expected selling price (£)</label><input id="calcSale" type="number" value="160" min="0" step=".01">
+  <label>Marketplace fee (%)</label><input id="calcFee" type="number" value="12" min="0" step=".1">
+  <label>Postage and packaging (£)</label><input id="calcPost" type="number" value="5" min="0" step=".01">
+  <button type="button" onclick="calculate()">Calculate net return</button>
+ </form>
+ <div class="hero"><div class="eyebrow">Estimated net profit</div><div class="big" id="netProfit">£35.80</div><div class="muted" id="netRoi">35.8% net ROI</div></div>
+ <div class="stats">
+  <div class="stat"><span class="muted">Marketplace fee</span><b id="feeAmount">£19.20</b></div>
+  <div class="stat"><span class="muted">Net proceeds</span><b id="netProceeds">£135.80</b></div>
+ </div>
+ <p class="note">Fee percentage is an editable assumption, not a statement of current eBay fees. Check the actual fee category and any listing or payment charges before selling.</p>
+</section>
+</main>
+<nav>
+ <button class="active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>Home</button>
+ <button data-page="inventory" onclick="showPage('inventory')"><span>▦</span>Sets</button>
+ <button data-page="retirements" onclick="showPage('retirements')"><span>◷</span>Retirements</button>
+ <button data-page="prices" onclick="showPage('prices')"><span>↗</span>Prices</button>
+ <button data-page="calculator" onclick="showPage('calculator')"><span>£</span>ROI</button>
+</nav>
+<script>
+const KEY='bricktrack_v1';
+const seed={sets:[{id:1,no:'75367',name:'Venator-Class Republic Attack Cruiser',theme:'Star Wars',rrp:559.99,paid:400,market:null,retire:'2026-12-31',status:'Expected',owned:true}],prices:[]};
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||seed;
+const money=n=>n==null||n===''?'—':new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(Number(n));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.getElementById('pageTitle').textContent=({dashboard:'Your portfolio',inventory:'Set inventory',retirements:'Retirement watchlist',prices:'Price tracking',calculator:'Profit calculator'})[id]}
+function setCard(s){let owned=s.paid!==null&&s.paid!=='';return `<div class="setrow"><div class="brick">🧱</div><div class="setinfo"><b>${esc(s.no)} · ${esc(s.name)}</b><small>${esc(s.theme||'Uncategorised')} · ${owned?'Paid '+money(s.paid):'Watchlist'}</small><div><span class="tag ${s.status==='Confirmed'?'':'warn'}">${esc(s.status||'Unconfirmed')}</span></div></div><div class="right"><b>${money(s.market)}</b><small class="muted">Est. value</small></div></div>`}
+function render(){
+ const sets=db.sets||[],owned=sets.filter(s=>s.paid!==null&&s.paid!==''),invested=owned.reduce((a,s)=>a+Number(s.paid||0),0),valued=owned.filter(s=>s.market!==null&&s.market!==''),value=valued.reduce((a,s)=>a+Number(s.market||0),0),profit=valued.reduce((a,s)=>a+Number(s.market||0)-Number(s.paid||0),0);
+ document.getElementById('totalInvested').textContent=money(invested);document.getElementById('portfolioSub').textContent=`${owned.length} owned · ${sets.length} sets tracked`;document.getElementById('totalValue').textContent=valued.length?money(value):'—';document.getElementById('totalProfit').textContent=valued.length?money(profit):'—';document.getElementById('ownedCount').textContent=owned.length;document.getElementById('trackedCount').textContent=sets.length;
+ document.getElementById('dashboardList').innerHTML=owned.length?owned.slice(0,3).map(setCard).join(''):'<div class="empty">No owned sets yet. Add one in Sets.</div>';
+ const soon=sets.filter(s=>s.retire).sort((a,b)=>a.retire.localeCompare(b.retire)).slice(0,3);document.getElementById('retiringList').innerHTML=soon.length?soon.map(s=>`<div class="setrow"><div class="brick">◷</div><div class="setinfo"><b>${esc(s.no)} · ${esc(s.name)}</b><small>${esc(s.retire)} · ${esc(s.status)}</small></div></div>`).join(''):'<div class="empty">Add expected retirement dates to see upcoming retirements.</div>';
+ document.getElementById('inventoryList').innerHTML=sets.length?sets.map((s,i)=>`<div>${setCard(s)}<div class="rowactions"><button class="smallbtn ghost" onclick="editSet(${s.id})">Edit</button><button class="smallbtn danger" onclick="deleteSet(${s.id})">Delete</button></div></div>`).join(''):'<div class="empty">Your set tracker is empty.</div>';
+ document.getElementById('retirementList').innerHTML=soon.length?sets.filter(s=>s.retire).sort((a,b)=>a.retire.localeCompare(b.retire)).map(s=>`<div class="setrow"><div class="brick">◷</div><div class="setinfo"><b>${esc(s.no)} · ${esc(s.name)}</b><small>${esc(s.retire)} · ${esc(s.status)}</small></div><span class="tag warn">${daysTo(s.retire)}</span></div>`).join(''):'<div class="empty">No retirement dates entered yet.</div>';
+ document.getElementById('priceSet').innerHTML=sets.map(s=>`<option value="${s.id}">${esc(s.no)} · ${esc(s.name)}</option>`).join('');
+ document.getElementById('priceList').innerHTML=db.prices.length?db.prices.slice().reverse().map(p=>{let s=sets.find(x=>x.id===p.setId);return `<div class="setrow"><div class="brick">£</div><div class="setinfo"><b>${money(p.value)} · ${esc(s?s.no:'Deleted set')}</b><small>${esc(p.source||'Unspecified source')} · ${esc(p.date)}</small></div></div>`}).join(''):'<div class="empty">No price observations yet. Record sold prices or retailer prices to build a history.</div>';
+}
+function daysTo(d){let n=Math.ceil((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/86400000);return n<0?'Past date':n===0?'Today':n+' days'}
+document.getElementById('setForm').addEventListener('submit',e=>{e.preventDefault();db.sets.push({id:Date.now(),no:setNo.value.trim(),name:setName.value.trim(),theme:theme.value.trim(),rrp:rrp.value===''?null:Number(rrp.value),paid:paid.value===''?null:Number(paid.value),market:market.value===''?null:Number(market.value),retire:retire.value,status:status.value,owned:paid.value!==''});e.target.reset();save()});
+function deleteSet(id){if(confirm('Delete this set and its inventory entry?')){db.sets=db.sets.filter(s=>s.id!==id);save()}}
+function editSet(id){let s=db.sets.find(x=>x.id===id);if(!s)return;let v=prompt('Current estimated resale value (£). Leave blank to clear:',s.market??'');if(v===null)return;s.market=v.trim()===''?null:Number(v);save()}
+document.getElementById('priceForm').addEventListener('submit',e=>{e.preventDefault();db.prices.push({setId:Number(priceSet.value),value:Number(priceValue.value),source:priceSource.value,date:priceDate.value});e.target.reset();priceDate.value=new Date().toISOString().slice(0,10);save()});
+function calculate(){let c=Number(calcCost.value)||0,s=Number(calcSale.value)||0,f=(Number(calcFee.value)||0)/100,p=Number(calcPost.value)||0,fee=s*f,proceeds=s-fee-p,profit=proceeds-c,roi=c?profit/c*100:0;netProfit.textContent=money(profit);netProfit.style.color=profit>=0?'var(--green)':'var(--red)';netRoi.textContent=roi.toFixed(1)+'% net ROI';feeAmount.textContent=money(fee);netProceeds.textContent=money(proceeds)}
+priceDate.value=new Date().toISOString().slice(0,10);render();calculate();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
